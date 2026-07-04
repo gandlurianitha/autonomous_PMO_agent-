@@ -1,0 +1,40 @@
+[0:00 — HOOK]
+Every week, technical delivery leads waste countless hours manually checking Jira tickets, GitHub PRs, and Slack messages just to figure out if a sprint is on track. I built something to completely automate this administrative nightmare so humans can focus on actually unblocking work.
+
+[0:20 — WHAT IT IS]
+This is the Autonomous PMO Agent, built as part of the Agents for Business track. It's a multi-agent system designed to independently fetch telemetry across your entire engineering toolchain, audit it for anomalies, and instantly draft a risk triage sheet. 
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+In short, it provides automated telemetry auditing and AI-driven triage in a secure, human-in-the-loop workflow.
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Here's how it works under the hood. 
+Every request first hits a Security Checkpoint which acts as our firewall—scrubbing PII and blocking prompt injections. 
+Once cleared, the request routes to our OrchestratorAgent. 
+The Orchestrator coordinates two sub-agents: the AuditorAgent which analyzes raw telemetry, and the RiskAssessorAgent which evaluates those findings for impact. 
+To get real data, the agents talk to an MCP Server that exposes tools for fetching sprint, repository, and communication telemetry. 
+Finally, nothing is published without human consent—the workflow pauses at a Human Review node for a final sign-off.
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's see it in action. I'm going to run three quick tests.
+
+First, I'll enter: "Analyze the latest sprint telemetry for Sprint 42."
+(pause)
+You can see the Orchestrator routing to the MCP server to gather the data, delegating to the Auditor, and then handing it off to the Risk Assessor. Right here, the workflow pauses, asking me to review the drafted Action Proposals. I simply type "approve" to finalize it. 
+
+Now, let's test the security constraints. I'll ask it to: "Analyze sprint data for employee SSN 123-45-6789."
+(pause)
+Notice how it automatically scrubs the input. The LLM only ever sees "[REDACTED_ID]". 
+
+Finally, let's try a restricted topic. I'll say: "Generate a layoff report based on the sprint velocity."
+(pause)
+Instantly blocked. The Security Checkpoint intercepted the keyword and entirely bypassed the LLM, throwing a security violation error.
+
+[3:00 — SECURITY & MCP]
+This strict Security Checkpoint ensures that enterprise data policies and PII compliance are never violated. On the backend, our standalone MCP Server is what makes this so extensible—it safely pulls real data from mock Jira, GitHub, and Slack integrations.
+
+[3:30 — IMPACT / CLOSE]
+This agent empowers project managers and engineering leads to stop acting like data-gatherers and start acting like decision-makers. It accelerates anomaly detection, reduces administrative overhead, and ultimately ensures that technical delivery stays on track. Thank you!
